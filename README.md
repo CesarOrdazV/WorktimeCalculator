@@ -33,8 +33,8 @@ Alternative: **Deploy from a branch** → `main` → `/` (root). Asset paths are
 
 - Date range is **inclusive**.
 - A working day is Monday–Friday and **not** a Mexican holiday (`getHolidaysForYear` in `worktime.js`).
-- Expected hours = `8 × (working days − calendar months × 14/12)` (the main result).
-- Difference = hours worked − expected (minus sign and red when behind).
+- Expected hours = `8 × (working days − calendar months × 14/12)` (the main result; deducted vacation hours and month count are shown in the breakdown).
+- Difference = hours worked − expected (minus sign and red when behind), followed in parentheses by the equivalent in 8-hour days rounded to one decimal place (for example `−20:00 (−2.5 días)`).
 - Daily average = worked ÷ working days (`—` if there are no working days).
 - Time format: `h:mm` (for example `160:30` or `1920:00`) with two-digit minutes. Hours can exceed 24 to cover full-year totals.
 
