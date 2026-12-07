@@ -32,23 +32,20 @@ Alternative: **Deploy from a branch** → `main` → `/` (root). Asset paths are
 ## Rules
 
 - Date range is **inclusive**.
-- A working day is Monday–Friday and **not** in `HOLIDAYS` (`worktime.js`).
+- A working day is Monday–Friday and **not** a Mexican holiday (`getHolidaysForYear` in `worktime.js`).
 - Expected hours = `8 × (working days − calendar months × 14/12)` (the main result).
 - Difference = hours worked − expected (minus sign and red when behind).
 - Daily average = worked ÷ working days (`—` if there are no working days).
 - Time format: `h:mm` (for example `160:30` or `1920:00`) with two-digit minutes. Hours can exceed 24 to cover full-year totals.
 
-Holidays are year-specific (Mexican federal holidays plus Holy Thursday and Good Friday):
+Holidays are computed offline for **any year** in `worktime.js` according to **Article 74 of Mexico's Federal Labor Law (LFT)** plus Holy Thursday and Good Friday:
 
-```
-2025-01-01  2025-02-03  2025-03-17  2025-04-17  2025-04-18
-2025-05-01  2025-09-16  2025-11-18  2025-12-25
+- Fixed dates: Jan 1, May 1, Sep 16, Dec 25.
+- Monday observances: 1st Monday of February, 3rd Monday of March, 3rd Monday of November.
+- Holy Thursday & Good Friday: derived from Gregorian Easter Sunday (Meeus/Jones/Butcher algorithm).
+- Presidential transition (Art. 74-VII): Oct 1 every 6 years starting in 2024 (`2024`, `2030`, `2036`…); Dec 1 every 6 years prior to 2024.
 
-2026-01-01  2026-02-02  2026-03-16  2026-04-02  2026-04-03
-2026-05-01  2026-09-16  2026-11-16  2026-12-25
-```
-
-Add more ISO dates (`YYYY-MM-DD`) to `HOLIDAYS` in `worktime.js`. Change hours per day with `HOURS_PER_DAY` in the same file.
+To add one-off decrees or company-specific holidays, append ISO dates (`YYYY-MM-DD`) to `EXTRA_HOLIDAYS` in `worktime.js`. Change hours per day with `HOURS_PER_DAY` in the same file.
 
 ## Files
 

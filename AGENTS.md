@@ -17,8 +17,8 @@ This repository is a **static GitHub Pages site**. There is no .NET / MAUI app, 
 - Vanilla HTML/CSS/JS. Classic `<script>` tags (not ES modules) so `file://` and Pages both work.
 - Time format: `h:mm` (minutes always two digits; hours can be any non-negative integer, including > 24 for full-year totals).
 - Default start date: 1 January of the current calendar year (`app.js`). Default end date: today.
-- Working days: Monday–Friday minus ISO dates in `HOLIDAYS` (`worktime.js`). Compare `YYYY-MM-DD` strings; iterate in UTC.
-- Expected hours: **8 per working day** (`HOURS_PER_DAY`).
+- Working days: Monday–Friday minus holidays computed deterministically for each year by `getHolidaysForYear` (`worktime.js`: Mexican LFT Art. 74 + Holy Thursday & Good Friday, plus any `EXTRA_HOLIDAYS`). Compare `YYYY-MM-DD` strings; iterate in UTC.
+- Expected hours: **8 per working day** (`HOURS_PER_DAY`) minus **14/12 vacation days per initiated calendar month** (`VACATION_DAYS_PER_YEAR / 12`).
 - UI language: Spanish. README and this file: English.
 - Commit messages: English.
 
@@ -35,7 +35,7 @@ GitHub Pages URL: `https://cesarordazv.github.io/WorktimeCalculator/`
 
 ### Add or update holidays
 
-Edit the `HOLIDAYS` array in `worktime.js`. Use `YYYY-MM-DD`. Holidays are year-specific; add a new year explicitly.
+Standard Mexican federal holidays (Art. 74 LFT) plus Holy Thursday and Good Friday are generated automatically for any year in `getHolidaysForYear` (`worktime.js`). For one-off decrees or company holidays, append `YYYY-MM-DD` strings to `EXTRA_HOLIDAYS` in `worktime.js`.
 
 ### Change hours per day
 
