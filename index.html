@@ -41,7 +41,7 @@
           />
         </div>
         <button type="submit">Calcular</button>
-        <p id="form-error" class="error" hidden></p>
+        <p id="form-error" class="error" role="alert" hidden></p>
       </form>
 
       <section class="results" aria-live="polite">
@@ -55,6 +55,10 @@
             <dd id="working-days">0</dd>
           </div>
           <div class="row">
+            <dt>Vacaciones descontadas</dt>
+            <dd id="vacation-hours">0:00</dd>
+          </div>
+          <div class="row">
             <dt>Diferencia</dt>
             <dd id="hours-difference">0:00</dd>
           </div>
@@ -63,10 +67,9 @@
             <dd id="daily-hours">0:00</dd>
           </div>
         </dl>
-        <p class="note">
-          Festivos 2026: 1 ene, 2 feb, 16 mar, 2–3 abr, 1 may, 16 sep, 16 nov,
-          25 dic. También hay fechas de 2025. Edita la lista en
-          <code>worktime.js</code>.
+        <p id="holidays-note" class="note">
+          Festivos calculados automáticamente según la Ley Federal del Trabajo
+          (Art. 74) más Jueves y Viernes Santos.
         </p>
       </section>
 

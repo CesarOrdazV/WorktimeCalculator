@@ -6,7 +6,7 @@ This repository is a **static GitHub Pages site**. There is no .NET / MAUI app, 
 |------|---------|
 | `index.html` | Single page UI (Spanish) |
 | `styles.css` | Page styles |
-| `worktime.js` | Working-day count, expected hours, parse/format `h:mm` |
+| `worktime.js` | Working-day count, expected hours, parse/format `h:mm`, day-equivalent formatting |
 | `app.js` | Form defaults and live recalculation |
 | `worktime.test.js` | Node tests for `worktime.js` |
 | `.github/workflows/pages.yml` | Deploy to GitHub Pages from `main` |
@@ -17,8 +17,9 @@ This repository is a **static GitHub Pages site**. There is no .NET / MAUI app, 
 - Vanilla HTML/CSS/JS. Classic `<script>` tags (not ES modules) so `file://` and Pages both work.
 - Time format: `h:mm` (minutes always two digits; hours can be any non-negative integer, including > 24 for full-year totals).
 - Default start date: 1 January of the current calendar year (`app.js`). Default end date: today.
-- Working days: Monday–Friday minus ISO dates in `HOLIDAYS` (`worktime.js`). Compare `YYYY-MM-DD` strings; iterate in UTC.
-- Expected hours: **8 per working day** (`HOURS_PER_DAY`).
+- Working days: Monday–Friday minus holidays computed deterministically for each year by `getHolidaysForYear` (`worktime.js`: Mexican LFT Art. 74 + Holy Thursday & Good Friday, plus any `EXTRA_HOLIDAYS`). Compare `YYYY-MM-DD` strings; iterate in UTC.
+- Expected hours: **8 per working day** (`HOURS_PER_DAY`) minus **14/12 vacation days per initiated calendar month** (`VACATION_DAYS_PER_YEAR / 12`).
+- Difference: `worked − expected` displayed in `h:mm` together with its equivalent in working days (`difference / HOURS_PER_DAY`, rounded to one decimal place via `formatDays`) in parentheses.
 - UI language: Spanish. README and this file: English.
 - Commit messages: English.
 
@@ -35,7 +36,7 @@ GitHub Pages URL: `https://cesarordazv.github.io/WorktimeCalculator/`
 
 ### Add or update holidays
 
-Edit the `HOLIDAYS` array in `worktime.js`. Use `YYYY-MM-DD`. Holidays are year-specific; add a new year explicitly.
+Standard Mexican federal holidays (Art. 74 LFT) plus Holy Thursday and Good Friday are generated automatically for any year in `getHolidaysForYear` (`worktime.js`). For one-off decrees or company holidays, append `YYYY-MM-DD` strings to `EXTRA_HOLIDAYS` in `worktime.js`.
 
 ### Change hours per day
 
@@ -50,7 +51,8 @@ Edit `HOURS_PER_DAY` in `worktime.js`.
 ## Pitfalls
 
 - Zero working days: do not divide; show `—` for the daily average.
-- Invalid `h:mm` (such as minutes over 59) and start-after-end must show an error, not silent zeros.
+- Invalid `h:mm` (such as single-digit minutes or minutes over 59), missing/impossible dates (`error: "date"`), and start-after-end (`error: "range"`) must show an error, not silent zeros.
+- Avoid negative zero strings (`−0:00`, `−0.0`) when tiny negative values round to zero in `formatHmm` and `formatDays`.
 - Relative asset paths only (`styles.css`, not `/styles.css`) so the project Pages URL works.
 - Do not reintroduce a MAUI/XAML app unless explicitly requested.
 

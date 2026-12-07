@@ -7,9 +7,26 @@
   var hoursInput = document.getElementById("worked-hours");
   var errorEl = document.getElementById("form-error");
   var daysEl = document.getElementById("working-days");
+  var vacationEl = document.getElementById("vacation-hours");
   var expectedEl = document.getElementById("expected-hours");
   var differenceEl = document.getElementById("hours-difference");
   var dailyEl = document.getElementById("daily-hours");
+  var holidaysNoteEl = document.getElementById("holidays-note");
+
+  var MONTH_NAMES = [
+    "ene",
+    "feb",
+    "mar",
+    "abr",
+    "may",
+    "jun",
+    "jul",
+    "ago",
+    "sep",
+    "oct",
+    "nov",
+    "dic",
+  ];
 
   function todayIso() {
     var now = new Date();
@@ -34,6 +51,86 @@
     errorEl.textContent = message || "";
   }
 
+  function formatYearHolidayDates(year) {
+    var list = Worktime.getHolidaysForYear(year);
+    var labels = [];
+    var i = 0;
+    while (i < list.length) {
+      var parts = list[i].date.split("-");
+      var month = Number(parts[1]);
+      var dayStart = Number(parts[2]);
+      var dayEnd = dayStart;
+
+      while (i + 1 < list.length) {
+        var nextParts = list[i + 1].date.split("-");
+        var nextMonth = Number(nextParts[1]);
+        var nextDay = Number(nextParts[2]);
+        if (nextMonth === month && nextDay === dayEnd + 1) {
+          dayEnd = nextDay;
+          i++;
+        } else {
+          break;
+        }
+      }
+
+      var monthName = MONTH_NAMES[month - 1];
+      if (dayEnd > dayStart) {
+        labels.push(dayStart + "–" + dayEnd + " " + monthName);
+      } else {
+        labels.push(dayStart + " " + monthName);
+      }
+      i++;
+    }
+    return "Festivos " + year + ": " + labels.join(", ") + ".";
+  }
+
+  function renderHolidaysNote(startIso, endIso) {
+    var startMs = Worktime.parseIsoDate(startIso);
+    var endMs = Worktime.parseIsoDate(endIso);
+    var currentYear = new Date().getFullYear();
+
+    if (startMs == null || endMs == null || startMs > endMs) {
+      holidaysNoteEl.textContent =
+        formatYearHolidayDates(currentYear) +
+        " Calculados automáticamente (LFT Art. 74 + Jueves y Viernes Santos).";
+      return;
+    }
+
+    var startYear = new Date(startMs).getUTCFullYear();
+    var endYear = new Date(endMs).getUTCFullYear();
+
+    if (endYear - startYear > 2) {
+      holidaysNoteEl.textContent =
+        "Festivos " +
+        startYear +
+        "–" +
+        endYear +
+        " calculados automáticamente (LFT Art. 74 + Jueves y Viernes Santos).";
+      return;
+    }
+
+    var segments = [];
+    for (var y = startYear; y <= endYear; y++) {
+      segments.push(formatYearHolidayDates(y));
+    }
+    holidaysNoteEl.textContent =
+      segments.join(" ") + " (LFT Art. 74 + Jueves y Viernes Santos).";
+  }
+
+  function formatVacationSummary(result) {
+    var monthLabel = result.months === 1 ? "1 mes" : result.months + " meses";
+    return Worktime.formatHmm(-result.vacationHours) + " (" + monthLabel + ")";
+  }
+
+  function formatDifferenceSummary(result) {
+    return (
+      Worktime.formatHmm(result.difference) +
+      " (" +
+      Worktime.formatDays(result.differenceDays) +
+      " días)"
+    );
+  }
+
   function render() {
     var result = Worktime.calculate(
       startInput.value,
@@ -41,9 +138,23 @@
       hoursInput.value
     );
 
+    renderHolidaysNote(startInput.value, endInput.value);
+
+    if (!result.ok && result.error === "date") {
+      showError("Selecciona una fecha inicial y una fecha final válidas.");
+      daysEl.textContent = "—";
+      vacationEl.textContent = "—";
+      expectedEl.textContent = "—";
+      differenceEl.textContent = "—";
+      differenceEl.classList.remove("is-behind");
+      dailyEl.textContent = "—";
+      return;
+    }
+
     if (!result.ok && result.error === "range") {
       showError("La fecha inicial no puede ser posterior a la final.");
       daysEl.textContent = "—";
+      vacationEl.textContent = "—";
       expectedEl.textContent = "—";
       differenceEl.textContent = "—";
       differenceEl.classList.remove("is-behind");
@@ -52,8 +163,9 @@
     }
 
     if (!result.ok && result.error === "hours") {
-      showError("Usa el formato h:mm, por ejemplo 160:30.");
+      showError("Usa el formato h:mm con dos dígitos en minutos, por ejemplo 160:30.");
       daysEl.textContent = result.days != null ? String(result.days) : "—";
+      vacationEl.textContent = formatVacationSummary(result);
       expectedEl.textContent = Worktime.formatHmm(result.expected);
       differenceEl.textContent = "—";
       differenceEl.classList.remove("is-behind");
@@ -63,8 +175,9 @@
 
     showError("");
     daysEl.textContent = String(result.days);
+    vacationEl.textContent = formatVacationSummary(result);
     expectedEl.textContent = Worktime.formatHmm(result.expected);
-    differenceEl.textContent = Worktime.formatHmm(result.difference);
+    differenceEl.textContent = formatDifferenceSummary(result);
     differenceEl.classList.toggle("is-behind", result.difference < 0);
     dailyEl.textContent = result.daily == null ? "—" : Worktime.formatHmm(result.daily);
   }
