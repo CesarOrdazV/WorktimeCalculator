@@ -209,6 +209,13 @@
     return sign + h + ":" + String(min).padStart(2, "0");
   }
 
+  function formatDays(totalDays) {
+    if (totalDays == null || !isFinite(totalDays)) return "—";
+    var tenths = Math.round(Math.abs(totalDays) * 10 + 1e-12);
+    var sign = totalDays < 0 && tenths > 0 ? "−" : "";
+    return sign + (tenths / 10).toFixed(1);
+  }
+
   function calculate(startIso, endIso, workedText, holidays) {
     var start = parseIsoDate(startIso);
     var end = parseIsoDate(endIso);
@@ -224,6 +231,7 @@
         expected: null,
         worked: worked,
         difference: null,
+        differenceDays: null,
         daily: null,
         holidaysInRange: [],
       };
@@ -239,6 +247,7 @@
         expected: null,
         worked: worked,
         difference: null,
+        differenceDays: null,
         daily: null,
         holidaysInRange: [],
       };
@@ -272,12 +281,14 @@
         expected: expected,
         worked: null,
         difference: null,
+        differenceDays: null,
         daily: null,
         holidaysInRange: holidaysInRange,
       };
     }
 
     var difference = worked - expected;
+    var differenceDays = difference / HOURS_PER_DAY;
     var daily = days === 0 ? null : worked / days;
     return {
       ok: true,
@@ -288,6 +299,7 @@
       expected: expected,
       worked: worked,
       difference: difference,
+      differenceDays: differenceDays,
       daily: daily,
       holidaysInRange: holidaysInRange,
     };
@@ -305,6 +317,7 @@
     expectedHours: expectedHours,
     parseHmm: parseHmm,
     formatHmm: formatHmm,
+    formatDays: formatDays,
     calculate: calculate,
   };
 

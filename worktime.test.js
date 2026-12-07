@@ -89,9 +89,23 @@ test("difference, daily average, and vacation breakdown", () => {
   // 2 working days (16h) minus 1 month vacation (14/12 * 8 = 9.3333...h) = 6.6666...h (6:40)
   assert.equal(W.formatHmm(r.expected), "6:40");
   assert.equal(W.formatHmm(r.difference), "8:20");
+  // 8:20 = 8.3333...h / 8h = 1.0416... days → rounds to 1.0
+  assert.equal(W.formatDays(r.differenceDays), "1.0");
   assert.equal(r.daily, 7.5);
   assert.equal(W.formatHmm(r.daily), "7:30");
   assert.deepEqual(r.holidaysInRange, []);
+});
+
+test("formatDays rounds to one decimal place and avoids −0.0", () => {
+  assert.equal(W.formatDays(0), "0.0");
+  assert.equal(W.formatDays(1), "1.0");
+  assert.equal(W.formatDays(1.24), "1.2");
+  assert.equal(W.formatDays(1.25), "1.3");
+  assert.equal(W.formatDays(-2.5), "−2.5");
+  assert.equal(W.formatDays(-0.04), "0.0");
+  assert.equal(W.formatDays(-0.05), "−0.1");
+  assert.equal(W.formatDays(null), "—");
+  assert.equal(W.formatDays(Infinity), "—");
 });
 
 test("zero working days does not divide by zero", () => {

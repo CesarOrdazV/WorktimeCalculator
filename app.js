@@ -122,6 +122,15 @@
     return Worktime.formatHmm(-result.vacationHours) + " (" + monthLabel + ")";
   }
 
+  function formatDifferenceSummary(result) {
+    return (
+      Worktime.formatHmm(result.difference) +
+      " (" +
+      Worktime.formatDays(result.differenceDays) +
+      " días)"
+    );
+  }
+
   function render() {
     var result = Worktime.calculate(
       startInput.value,
@@ -168,7 +177,7 @@
     daysEl.textContent = String(result.days);
     vacationEl.textContent = formatVacationSummary(result);
     expectedEl.textContent = Worktime.formatHmm(result.expected);
-    differenceEl.textContent = Worktime.formatHmm(result.difference);
+    differenceEl.textContent = formatDifferenceSummary(result);
     differenceEl.classList.toggle("is-behind", result.difference < 0);
     dailyEl.textContent = result.daily == null ? "—" : Worktime.formatHmm(result.daily);
   }
