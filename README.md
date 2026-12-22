@@ -56,6 +56,7 @@ To add one-off decrees or company-specific holidays, append ISO dates (`YYYY-MM-
 | `styles.css` | Layout |
 | `worktime.js` | Calculation (no DOM) |
 | `app.js` | Form |
+| `favicon.svg` | Site favicon |
 | `.nojekyll` | Skip Jekyll on Pages |
 | `.github/workflows/pages.yml` | Publish |
 | `.github/workflows/test.yml` | `node --test worktime.test.js` |
