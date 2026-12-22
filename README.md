@@ -33,7 +33,8 @@ Alternative: **Deploy from a branch** → `main` → `/` (root). Asset paths are
 
 - Date range is **inclusive**.
 - A working day is Monday–Friday and **not** a Mexican holiday (`getHolidaysForYear` in `worktime.js`).
-- Expected hours = `8 × (working days − calendar months × 14/12)` (the main result; deducted vacation hours and month count are shown in the breakdown).
+- Expected hours = `8 × (working days − Σ annual_vacation_days(month) / 12)` across each initiated calendar month in the range (deducted vacation hours, day equivalent, and monthly tier breakdown are shown in the results).
+- Vacation allowance follows **Article 76 of Mexico's Federal Labor Law (LFT)** (12, 14, 16, 18, 20 days for years 1–5, then +2 days every 5 years), stepping up each **October 1** with `2026-10-01` starting the 16-day tier (`VACATION_HIRE_YEAR` and `VACATION_ANNIVERSARY_MONTH` in `worktime.js`).
 - Difference = hours worked − expected (minus sign and red when behind), followed in parentheses by the equivalent in 8-hour days rounded to one decimal place (for example `−20:00 (−2.5 días)`).
 - Daily average = worked ÷ working days (`—` if there are no working days).
 - Time format: `h:mm` (for example `160:30` or `1920:00`) with two-digit minutes. Hours can exceed 24 to cover full-year totals.
@@ -45,7 +46,7 @@ Holidays are computed offline for **any year** in `worktime.js` according to **A
 - Holy Thursday & Good Friday: derived from Gregorian Easter Sunday (Meeus/Jones/Butcher algorithm).
 - Presidential transition (Art. 74-VII): Oct 1 every 6 years starting in 2024 (`2024`, `2030`, `2036`…); Dec 1 every 6 years prior to 2024.
 
-To add one-off decrees or company-specific holidays, append ISO dates (`YYYY-MM-DD`) to `EXTRA_HOLIDAYS` in `worktime.js`. Change hours per day with `HOURS_PER_DAY` in the same file.
+To add one-off decrees or company-specific holidays, append ISO dates (`YYYY-MM-DD`) to `EXTRA_HOLIDAYS` in `worktime.js`. Change hours per day with `HOURS_PER_DAY` or the vacation anniversary baseline with `VACATION_HIRE_YEAR` / `VACATION_ANNIVERSARY_MONTH` in the same file.
 
 ## Files
 

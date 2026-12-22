@@ -6,7 +6,9 @@
   "use strict";
 
   var HOURS_PER_DAY = 8;
-  var VACATION_DAYS_PER_YEAR = 14;
+  // Anniversary date (October 1st) and reference hire year so Oct 1, 2026 starts year 3 (16 days/year under LFT Art. 76).
+  var VACATION_ANNIVERSARY_MONTH = 10;
+  var VACATION_HIRE_YEAR = 2023;
   var MS_PER_DAY = 24 * 60 * 60 * 1000;
 
   // Optional list of extra ISO dates ("YYYY-MM-DD") for one-off decrees or company holidays.
@@ -182,13 +184,77 @@
     );
   }
 
+  /** Mexican LFT Art. 76 annual vacation days by completed years of service (minimum 12). */
+  function getLftVacationDays(completedYears) {
+    var years = Math.floor(Number(completedYears));
+    if (!isFinite(years) || years <= 1) return 12;
+    if (years <= 5) return 12 + (years - 1) * 2;
+    return 22 + Math.floor((years - 6) / 5) * 2;
+  }
+
+  /** Annual LFT vacation days applicable to a given calendar month (1-based). */
+  function getVacationDaysForMonth(year, month, hireYear, anniversaryMonth) {
+    var baseYear = hireYear == null ? VACATION_HIRE_YEAR : hireYear;
+    var annivMonth =
+      anniversaryMonth == null ? VACATION_ANNIVERSARY_MONTH : anniversaryMonth;
+    var completedYears = year - baseYear - (month < annivMonth ? 1 : 0);
+    return getLftVacationDays(completedYears);
+  }
+
+  /**
+   * Breakdown of vacation deduction across every initiated calendar month in [startIso, endIso].
+   * Each month subtracts (annualDaysForThatMonth / 12) working days.
+   */
+  function getVacationBreakdown(startIso, endIso, hoursPerDay) {
+    var start = parseIsoDate(startIso);
+    var end = parseIsoDate(endIso);
+    if (start == null || end == null || start > end) return null;
+
+    var perDay = hoursPerDay == null ? HOURS_PER_DAY : hoursPerDay;
+    var startDate = new Date(start);
+    var endDate = new Date(end);
+    var y = startDate.getUTCFullYear();
+    var m = startDate.getUTCMonth() + 1; // 1–12
+    var endY = endDate.getUTCFullYear();
+    var endM = endDate.getUTCMonth() + 1;
+
+    var months = 0;
+    var vacationTwelfths = 0;
+    var tiers = [];
+
+    while (y < endY || (y === endY && m <= endM)) {
+      var daysPerYear = getVacationDaysForMonth(y, m);
+      vacationTwelfths += daysPerYear;
+      months++;
+
+      var lastTier = tiers.length > 0 ? tiers[tiers.length - 1] : null;
+      if (lastTier && lastTier.daysPerYear === daysPerYear) {
+        lastTier.months++;
+      } else {
+        tiers.push({ daysPerYear: daysPerYear, months: 1 });
+      }
+
+      m++;
+      if (m > 12) {
+        m = 1;
+        y++;
+      }
+    }
+
+    return {
+      months: months,
+      vacationDays: vacationTwelfths / 12,
+      vacationHours: (vacationTwelfths * perDay) / 12,
+      tiers: tiers,
+    };
+  }
+
   function expectedHours(startIso, endIso, holidays, hoursPerDay) {
     var days = countWorkingDays(startIso, endIso, holidays);
-    var months = countCalendarMonths(startIso, endIso);
-    if (days == null || months == null) return null;
+    var vacation = getVacationBreakdown(startIso, endIso, hoursPerDay);
+    if (days == null || vacation == null) return null;
     var perDay = hoursPerDay == null ? HOURS_PER_DAY : hoursPerDay;
-    var vacationDays = months * (VACATION_DAYS_PER_YEAR / 12);
-    return (days - vacationDays) * perDay;
+    return days * perDay - vacation.vacationHours;
   }
 
   /** Parse "h:mm" (any number of hour digits, two-digit minutes 00–59) into decimal hours. Empty string → 0. Invalid → null. */
@@ -227,7 +293,9 @@
         error: "date",
         days: 0,
         months: 0,
+        vacationDays: null,
         vacationHours: null,
+        vacationTiers: [],
         expected: null,
         worked: worked,
         difference: null,
@@ -243,7 +311,9 @@
         error: "range",
         days: 0,
         months: 0,
+        vacationDays: null,
         vacationHours: null,
+        vacationTiers: [],
         expected: null,
         worked: worked,
         difference: null,
@@ -267,17 +337,18 @@
       days++;
     }
 
-    var months = countCalendarMonths(startIso, endIso);
-    var vacationHours = months * (VACATION_DAYS_PER_YEAR / 12) * HOURS_PER_DAY;
-    var expected = (days - months * (VACATION_DAYS_PER_YEAR / 12)) * HOURS_PER_DAY;
+    var vacation = getVacationBreakdown(startIso, endIso, HOURS_PER_DAY);
+    var expected = days * HOURS_PER_DAY - vacation.vacationHours;
 
     if (worked == null) {
       return {
         ok: false,
         error: "hours",
         days: days,
-        months: months,
-        vacationHours: vacationHours,
+        months: vacation.months,
+        vacationDays: vacation.vacationDays,
+        vacationHours: vacation.vacationHours,
+        vacationTiers: vacation.tiers,
         expected: expected,
         worked: null,
         difference: null,
@@ -294,8 +365,10 @@
       ok: true,
       error: null,
       days: days,
-      months: months,
-      vacationHours: vacationHours,
+      months: vacation.months,
+      vacationDays: vacation.vacationDays,
+      vacationHours: vacation.vacationHours,
+      vacationTiers: vacation.tiers,
       expected: expected,
       worked: worked,
       difference: difference,
@@ -307,13 +380,17 @@
 
   var api = {
     HOURS_PER_DAY: HOURS_PER_DAY,
-    VACATION_DAYS_PER_YEAR: VACATION_DAYS_PER_YEAR,
+    VACATION_ANNIVERSARY_MONTH: VACATION_ANNIVERSARY_MONTH,
+    VACATION_HIRE_YEAR: VACATION_HIRE_YEAR,
     EXTRA_HOLIDAYS: EXTRA_HOLIDAYS,
     parseIsoDate: parseIsoDate,
     getHolidaysForYear: getHolidaysForYear,
     getHolidaysInRange: getHolidaysInRange,
     countWorkingDays: countWorkingDays,
     countCalendarMonths: countCalendarMonths,
+    getLftVacationDays: getLftVacationDays,
+    getVacationDaysForMonth: getVacationDaysForMonth,
+    getVacationBreakdown: getVacationBreakdown,
     expectedHours: expectedHours,
     parseHmm: parseHmm,
     formatHmm: formatHmm,

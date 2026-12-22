@@ -11,6 +11,7 @@
   var expectedEl = document.getElementById("expected-hours");
   var differenceEl = document.getElementById("hours-difference");
   var dailyEl = document.getElementById("daily-hours");
+  var vacationNoteEl = document.getElementById("vacation-note");
   var holidaysNoteEl = document.getElementById("holidays-note");
 
   var MONTH_NAMES = [
@@ -118,8 +119,36 @@
   }
 
   function formatVacationSummary(result) {
-    var monthLabel = result.months === 1 ? "1 mes" : result.months + " meses";
-    return Worktime.formatHmm(-result.vacationHours) + " (" + monthLabel + ")";
+    return (
+      Worktime.formatHmm(-result.vacationHours) +
+      " (" +
+      Worktime.formatDays(result.vacationDays) +
+      " días)"
+    );
+  }
+
+  function renderVacationNote(result) {
+    var annivMonthName = MONTH_NAMES[Worktime.VACATION_ANNIVERSARY_MONTH - 1];
+    if (!result.vacationTiers || result.vacationTiers.length === 0) {
+      vacationNoteEl.textContent =
+        "Vacaciones calculadas según la Ley Federal del Trabajo (Art. 76), con incremento cada 1 " +
+        annivMonthName +
+        ".";
+      return;
+    }
+
+    var parts = [];
+    for (var i = 0; i < result.vacationTiers.length; i++) {
+      var tier = result.vacationTiers[i];
+      var monthLabel = tier.months === 1 ? "1 mes" : tier.months + " meses";
+      parts.push(monthLabel + " a " + tier.daysPerYear + " días/año");
+    }
+    vacationNoteEl.textContent =
+      "Vacaciones (LFT Art. 76, aniversario 1 " +
+      annivMonthName +
+      "): " +
+      parts.join(" + ") +
+      ".";
   }
 
   function formatDifferenceSummary(result) {
@@ -138,6 +167,7 @@
       hoursInput.value
     );
 
+    renderVacationNote(result);
     renderHolidaysNote(startInput.value, endInput.value);
 
     if (!result.ok && result.error === "date") {
