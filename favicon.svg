@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect x="6" y="12" width="52" height="46" rx="10" fill="#fbf8f1" stroke="#0f4c3a" stroke-width="4.5" />
+  <path d="M6 22a10 10 0 0 1 10-10h32a10 10 0 0 1 10 10v4H6v-4z" fill="#0f4c3a" />
+  <rect x="17" y="5" width="6.5" height="13" rx="3.25" fill="#0f4c3a" />
+  <rect x="40.5" y="5" width="6.5" height="13" rx="3.25" fill="#0f4c3a" />
+  <text
+    x="32"
+    y="50.5"
+    text-anchor="middle"
+    font-family="Georgia, 'Iowan Old Style', 'Times New Roman', serif"
+    font-weight="700"
+    font-size="30"
+    fill="#0f4c3a"
+  >8</text>
+</svg>

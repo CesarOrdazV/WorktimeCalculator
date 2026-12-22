@@ -8,6 +8,7 @@ This repository is a **static GitHub Pages site**. There is no .NET / MAUI app, 
 | `styles.css` | Page styles |
 | `worktime.js` | Working-day count, expected hours, parse/format `h:mm`, day-equivalent formatting |
 | `app.js` | Form defaults and live recalculation |
+| `favicon.svg` | Site SVG favicon |
 | `worktime.test.js` | Node tests for `worktime.js` |
 | `.github/workflows/pages.yml` | Deploy to GitHub Pages from `main` |
 | `.github/workflows/test.yml` | Run `node --test worktime.test.js` |
