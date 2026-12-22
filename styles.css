@@ -169,6 +169,10 @@ button:focus-visible {
   font-size: 0.88rem;
 }
 
+.note + .note {
+  margin-top: 0.45rem;
+}
+
 footer {
   margin-top: 1.5rem;
   color: var(--muted);
