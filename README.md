@@ -34,7 +34,7 @@ Alternative: **Deploy from a branch** → `main` → `/` (root). Asset paths are
 - Date range is **inclusive**.
 - A working day is Monday–Friday and **not** a Mexican holiday (`getHolidaysForYear` in `worktime.js`).
 - Expected hours = `8 × (working days − Σ annual_vacation_days(month) / 12)` across each initiated calendar month in the range (deducted vacation hours, day equivalent, and monthly tier breakdown are shown in the results).
-- Vacation allowance follows **Article 76 of Mexico's Federal Labor Law (LFT)** (12, 14, 16, 18, 20 days for years 1–5, then +2 days every 5 years), stepping up each **October 1** with `2026-10-01` starting the 16-day tier (`VACATION_HIRE_YEAR` and `VACATION_ANNIVERSARY_MONTH` in `worktime.js`).
+- Vacation allowance follows **Article 76 of Mexico's Federal Labor Law (LFT)** (12, 14, 16, 18, 20 days for years 1–5, then +2 days every 5 years), stepping up each **October 1** starting from October 2024 (with a one-year employer-granted offset in favor of the employee, so `2026-10-01` starts the 16-day tier; configured via `VACATION_HIRE_YEAR` and `VACATION_ANNIVERSARY_MONTH` in `worktime.js`).
 - Difference = hours worked − expected (minus sign and red when behind), followed in parentheses by the equivalent in 8-hour days rounded to one decimal place (for example `−20:00 (−2.5 días)`).
 - Daily average = worked ÷ working days (`—` if there are no working days).
 - Time format: `h:mm` (for example `160:30` or `1920:00`) with two-digit minutes. Hours can exceed 24 to cover full-year totals.
